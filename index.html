@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Groomer Companion</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&display=swap');
+
+  :root {
+    --bg:#F5F2EE; --surface:#FFFFFF; --surface2:#FAF8F5; --border:#E8E2D9;
+    --text:#2C2420; --text2:#7A6E67; --text3:#B0A89F;
+    --accent:#C17D4B; --accent-light:#F5E8D8; --accent-dark:#9A6038;
+    --green:#4A7C5E; --green-light:#D8EDE2;
+    --red:#C14B4B; --red-light:#F5D8D8;
+    --yellow:#C1A24B; --yellow-light:#F5EDD8;
+    --blue:#3B6FA0; --blue-light:#D8E8F5;
+    --nav-h:72px; --safe-bottom:env(safe-area-inset-bottom,0px);
+    --radius:16px; --radius-sm:10px;
+    --shadow:0 2px 12px rgba(44,36,32,0.08);
+    --shadow-lg:0 8px 32px rgba(44,36,32,0.14);
+  }
+
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+  #app{min-height:100vh;padding-bottom:calc(var(--nav-h) + var(--safe-bottom) + 8px)}
+
+  .screen{display:none;animation:fadeIn .22s ease}
+  .screen.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  /* HEADER */
+  .page-header{background:var(--surface);border-bottom:1px solid var(--border);padding:16px 20px 14px;position:sticky;top:0;z-index:50}
+  .page-header h1{font-family:'DM Serif Display',serif;font-size:26px;line-height:1}
+  .page-header .subtitle{font-size:13px;color:var(--text2);margin-top:2px}
+  .header-row{display:flex;align-items:center;justify-content:space-between}
+
+  /* NAV */
+  #bottom-nav{position:fixed;bottom:0;left:0;right:0;height:calc(var(--nav-h) + var(--safe-bottom));background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:flex-start;padding-top:8px;padding-bottom:var(--safe-bottom);z-index:100;box-shadow:0 -4px 20px rgba(44,36,32,.06)}
+  .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;padding:4px 2px;color:var(--text3);transition:color .15s;-webkit-tap-highlight-color:transparent}
+  .nav-btn.active{color:var(--accent)}
+  .nav-btn svg{width:22px;height:22px}
+  .nav-btn span{font-size:10px;font-weight:500;letter-spacing:.2px}
+  .nav-btn.active span{font-weight:600}
+  .nav-btn.center-btn{position:relative;top:-18px}
+  .nav-btn.center-btn .center-icon{width:52px;height:52px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(193,125,75,.4);transition:transform .15s}
+  .nav-btn.center-btn:active .center-icon{transform:scale(.94)}
+  .nav-btn.center-btn .center-icon svg{color:#fff;width:26px;height:26px}
+  .nav-btn.center-btn span,.nav-btn.center-btn.active span{font-size:10px}
+  .nav-btn.center-btn.active span{color:var(--accent)}
+
+  /* CARDS */
+  .card{background:var(--surface);border-radius:var(--radius);border:1px solid var(--border);overflow:hidden}
+  .card-body{padding:16px}
+
+  /* STATS */
+  .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:16px 20px 8px}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;position:relative;overflow:hidden}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+  .stat-card.revenue::before{background:var(--accent)}
+  .stat-card.tips::before{background:var(--green)}
+  .stat-card.dogs::before{background:var(--yellow)}
+  .stat-card.monthly::before{background:var(--text2)}
+  .stat-label{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.8px}
+  .stat-value{font-family:'DM Serif Display',serif;font-size:28px;color:var(--text);margin-top:4px;line-height:1}
+  .stat-value.sm{font-size:22px}
+  .stat-sub{font-size:12px;color:var(--text3);margin-top:4px}
+
+  /* BUTTONS */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 20px;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;cursor:pointer;border:none;transition:transform .12s,opacity .12s;-webkit-tap-highlight-color:transparent;text-decoration:none}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+  .btn-danger{background:var(--red-light);color:var(--red)}
+  .btn-blue{background:var(--blue-light);color:var(--blue)}
+  .btn-full{width:100%}
+  .btn-sm{padding:10px 16px;font-size:13px}
+  .btn svg{width:18px;height:18px}
+  .action-row{display:flex;gap:10px;padding:8px 20px 16px}
+
+  /* FORMS */
+  .form-group{margin-bottom:16px}
+  .form-label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+  .form-control{width:100%;padding:14px 16px;background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:16px;color:var(--text);outline:none;transition:border-color .15s;-webkit-appearance:none}
+  .form-control:focus{border-color:var(--accent);background:#fff}
+  textarea.form-control{resize:vertical;min-height:90px}
+  select.form-control{cursor:pointer}
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .form-padding{padding:16px 20px}
+
+  /* SEARCH */
+  .search-wrap{padding:12px 20px;position:relative}
+  .search-wrap svg{position:absolute;left:34px;top:50%;transform:translateY(-50%);color:var(--text3);width:18px;height:18px;pointer-events:none}
+  .search-input{padding-left:44px !important}
+
+  /* OWNER GROUPS */
+  .owner-group{margin-bottom:14px}
+  .owner-header{padding:10px 20px 6px;display:flex;align-items:center;gap:10px}
+  .owner-label{font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.6px}
+  .owner-address{font-size:12px;color:var(--text3);margin-top:1px}
+  .client-list{padding:0 20px 4px;display:flex;flex-direction:column;gap:8px}
+  .client-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+  .client-card:active{border-color:var(--accent);box-shadow:var(--shadow)}
+  .avatar{width:44px;height:44px;min-width:44px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:18px;color:var(--accent)}
+  .client-info{flex:1;min-width:0}
+  .client-name{font-weight:700;font-size:15px}
+  .client-dog{font-size:13px;color:var(--text2);margin-top:1px}
+  .client-meta{font-size:12px;color:var(--text3);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .client-arrow svg{width:16px;height:16px;color:var(--text3)}
+
+  /* TEMPERAMENT */
+  .badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+  .badge-calm{background:var(--green-light);color:var(--green)}
+  .badge-anxious{background:var(--yellow-light);color:var(--yellow)}
+  .badge-reactive{background:#fde8d8;color:#c16c2a}
+  .badge-aggressive{background:var(--red-light);color:var(--red)}
+  .badge-sweet{background:#e8d8f5;color:#7a4bc1}
+
+  /* VISIT ITEMS */
+  .visit-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;margin-bottom:8px}
+  .visit-header{display:flex;justify-content:space-between;align-items:flex-start}
+  .visit-date{font-weight:600;font-size:14px}
+  .visit-price{font-weight:700;font-size:16px;color:var(--accent);text-align:right}
+  .visit-details{font-size:12px;color:var(--text2);margin-top:4px}
+
+  /* PHOTO */
+  .photo-upload-area{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:20px;text-align:center;cursor:pointer;background:var(--surface2);transition:border-color .15s;position:relative}
+  .photo-upload-area:active{border-color:var(--accent);background:var(--accent-light)}
+  .photo-upload-area input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  .photo-upload-area svg{width:28px;height:28px;color:var(--text3);margin-bottom:6px}
+  .photo-upload-area p{font-size:13px;color:var(--text2)}
+  .photo-preview-wrap{position:relative;display:inline-block;width:100%}
+  .photo-preview{width:100%;max-height:180px;object-fit:cover;border-radius:var(--radius-sm);display:block;cursor:pointer}
+  .photo-remove{position:absolute;top:8px;right:8px;width:28px;height:28px;background:rgba(0,0,0,.55);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff}
+  .photo-remove svg{width:14px;height:14px}
+
+  /* MODAL */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal-overlay.hidden{display:none}
+  .modal-img{max-width:100%;max-height:85vh;border-radius:var(--radius-sm);object-fit:contain}
+  .modal-close{position:absolute;top:20px;right:20px;width:40px;height:40px;background:rgba(255,255,255,.15);border:none;border-radius:50%;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .modal-close svg{width:20px;height:20px}
+
+  /* MAP PICKER MODAL */
+  #map-picker-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:210;display:flex;align-items:flex-end;justify-content:center}
+  #map-picker-modal.hidden{display:none}
+  .map-picker-sheet{background:var(--surface);border-radius:24px 24px 0 0;width:100%;max-width:480px;padding:20px 20px calc(20px + var(--safe-bottom));box-shadow:var(--shadow-lg)}
+  .map-picker-sheet h3{font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:6px;text-align:center}
+  .map-picker-sheet p{font-size:13px;color:var(--text2);text-align:center;margin-bottom:20px}
+  .map-choice-btn{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface);cursor:pointer;margin-bottom:12px;transition:border-color .15s,background .15s;font-family:'DM Sans',sans-serif}
+  .map-choice-btn:active{border-color:var(--accent);background:var(--accent-light)}
+  .map-choice-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+  .map-choice-label{text-align:left}
+  .map-choice-label strong{display:block;font-size:16px;font-weight:700}
+  .map-choice-label span{font-size:13px;color:var(--text2)}
+
+  /* DETAIL */
+  .detail-header{background:var(--surface);border-bottom:1px solid var(--border);padding:14px 20px;display:flex;align-items:center;gap:14px;position:sticky;top:0;z-index:50}
+  .back-btn{width:38px;height:38px;min-width:38px;background:var(--surface2);border:1px solid var(--border);border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text)}
+  .back-btn svg{width:18px;height:18px}
+  .detail-title{font-family:'DM Serif Display',serif;font-size:22px}
+
+  /* REPORTS */
+  .report-row{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--border)}
+  .report-row:last-child{border-bottom:none}
+  .report-name{font-size:15px;font-weight:500}
+  .report-val{font-size:16px;font-weight:700;color:var(--accent)}
+
+  /* ROUTE PLANNER */
+  .route-client-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .12s}
+  .route-client-row:last-child{border-bottom:none}
+  .route-client-row:active{background:var(--accent-light)}
+  .route-check{width:24px;height:24px;border-radius:6px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;transition:background .15s,border-color .15s;min-width:24px}
+  .route-check.checked{background:var(--accent);border-color:var(--accent)}
+  .route-check svg{width:14px;height:14px;color:#fff;display:none}
+  .route-check.checked svg{display:block}
+  .route-dog-info{flex:1}
+  .route-dog-name{font-weight:600;font-size:15px}
+  .route-owner{font-size:13px;color:var(--text2)}
+  .route-addr{font-size:12px;color:var(--text3);margin-top:1px}
+  .stop-badge{width:28px;height:28px;min-width:28px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+  /* MULTI-DOG FORM */
+  .dog-block{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:14px;margin-bottom:12px;position:relative}
+  .dog-block-title{font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+  .remove-dog-btn{background:var(--red-light);color:var(--red);border:none;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:600;cursor:pointer}
+
+  /* MISC */
+  .empty-state{text-align:center;padding:48px 20px;color:var(--text3)}
+  .empty-state svg{width:48px;height:48px;margin-bottom:12px;opacity:.4}
+  .empty-state p{font-size:15px}
+  .section-title{font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;padding:16px 20px 8px}
+  .divider{height:1px;background:var(--border);margin:0 20px}
+  .time-spent-badge{display:inline-flex;align-items:center;gap:4px;background:var(--accent-light);color:var(--accent-dark);padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+
+  #toast{position:fixed;bottom:calc(var(--nav-h) + var(--safe-bottom) + 12px);left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:12px 20px;border-radius:30px;font-size:14px;font-weight:500;z-index:300;opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .25s}
+  #toast.show{opacity:1}
+
+  @supports (-webkit-touch-callout:none){.form-control{font-size:16px}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ══ DASHBOARD ══ -->
+  <div id="screen-dashboard" class="screen active">
+    <div class="page-header">
+      <div class="header-row">
+        <div>
+          <h1>Good Morning 🐾</h1>
+          <div class="subtitle" id="today-date-label"></div>
+        </div>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card revenue">
+        <div class="stat-label">Today's Revenue</div>
+        <div class="stat-value" id="dash-today-revenue">$0</div>
+        <div class="stat-sub" id="dash-today-dogs">0 dogs</div>
+      </div>
+      <div class="stat-card tips">
+        <div class="stat-label">Today's Tips</div>
+        <div class="stat-value" id="dash-today-tips">$0</div>
+        <div class="stat-sub">total tips</div>
+      </div>
+      <div class="stat-card monthly">
+        <div class="stat-label">Monthly Revenue</div>
+        <div class="stat-value sm" id="dash-month-revenue">$0</div>
+        <div class="stat-sub" id="dash-month-label"></div>
+      </div>
+      <div class="stat-card dogs">
+        <div class="stat-label">Monthly Tips</div>
+        <div class="stat-value sm" id="dash-month-tips">$0</div>
+        <div class="stat-sub">this month</div>
+      </div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary btn-full" style="flex:2" onclick="startNewVisit()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        New Visit
+      </button>
+      <button class="btn btn-secondary" onclick="showScreen('clients')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+        Clients
+      </button>
+    </div>
+    <div class="section-title">Recent Visits</div>
+    <div style="padding:0 20px 16px" id="dash-recent-visits"></div>
+  </div>
+
+  <!-- ══ CLIENTS ══ -->
+  <div id="screen-clients" class="screen">
+    <div class="page-header">
+      <div class="header-row">
+        <h1>Clients</h1>
+        <button class="btn btn-primary btn-sm" onclick="showAddClient()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          Add
+        </button>
+      </div>
+    </div>
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="search" class="form-control search-input" placeholder="Search dog name, owner, breed…" id="client-search" oninput="renderClientList()">
+    </div>
+    <div id="client-list"></div>
+  </div>
+
+  <!-- ══ NEW VISIT ══ -->
+  <div id="screen-visit" class="screen">
+    <div class="page-header">
+      <div class="header-row">
+        <h1 id="visit-form-title">New Visit</h1>
+        <button class="btn btn-secondary btn-sm" onclick="cancelVisit()">Cancel</button>
+      </div>
+    </div>
+    <div class="form-padding">
+      <input type="hidden" id="visit-id">
+      <div class="form-group">
+        <label class="form-label">Client</label>
+        <select class="form-control" id="visit-client" onchange="prefillVisitPrice()">
+          <option value="">Select a client…</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Date</label>
+          <input type="date" class="form-control" id="visit-date">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Service</label>
+          <select class="form-control" id="visit-service">
+            <option>Full Groom</option><option>Bath Only</option>
+            <option>Nails</option><option>De-shed</option><option>Custom</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Price ($)</label>
+          <input type="number" class="form-control" id="visit-price" placeholder="0.00" inputmode="decimal" step="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tip ($)</label>
+          <input type="number" class="form-control" id="visit-tip" placeholder="0.00" inputmode="decimal" step="0.01">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Start Time</label>
+          <input type="time" class="form-control" id="visit-start">
+        </div>
+        <div class="form-group">
+          <label class="form-label">End Time</label>
+          <input type="time" class="form-control" id="visit-end">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Blade Length</label>
+          <input type="text" class="form-control" id="visit-blade" placeholder="e.g. #7, #10">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Matting Level</label>
+          <select class="form-control" id="visit-matting">
+            <option>None</option><option>Light</option>
+            <option>Moderate</option><option>Severe</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Groom Notes</label>
+        <textarea class="form-control" id="visit-notes" placeholder="Behavior, special requests, reminders…"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Before Photo</label>
+          <div class="photo-upload-area" id="before-upload-area">
+            <input type="file" accept="image/*" capture="environment" id="before-photo-input" onchange="handlePhoto('before',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M16.5 7.5h.01"/></svg>
+            <p>Tap to add</p>
+          </div>
+          <div id="before-preview-wrap" style="display:none;margin-top:8px">
+            <div class="photo-preview-wrap">
+              <img id="before-preview" class="photo-preview" onclick="openModal('before')">
+              <button class="photo-remove" onclick="removePhoto('before')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">After Photo</label>
+          <div class="photo-upload-area" id="after-upload-area">
+            <input type="file" accept="image/*" capture="environment" id="after-photo-input" onchange="handlePhoto('after',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M16.5 7.5h.01"/></svg>
+            <p>Tap to add</p>
+          </div>
+          <div id="after-preview-wrap" style="display:none;margin-top:8px">
+            <div class="photo-preview-wrap">
+              <img id="after-preview" class="photo-preview" onclick="openModal('after')">
+              <button class="photo-remove" onclick="removePhoto('after')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="saveVisit()" style="margin-top:8px;font-size:17px;padding:16px">Save Visit</button>
+    </div>
+  </div>
+
+  <!-- ══ REPORTS ══ -->
+  <div id="screen-reports" class="screen">
+    <div class="page-header">
+      <h1>Reports</h1>
+      <div class="subtitle" id="reports-month-label"></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card revenue"><div class="stat-label">Monthly Revenue</div><div class="stat-value sm" id="rpt-revenue">$0</div></div>
+      <div class="stat-card tips"><div class="stat-label">Monthly Tips</div><div class="stat-value sm" id="rpt-tips">$0</div></div>
+      <div class="stat-card dogs"><div class="stat-label">Avg per Dog</div><div class="stat-value sm" id="rpt-avg">$0</div></div>
+      <div class="stat-card monthly"><div class="stat-label">Total Dogs</div><div class="stat-value sm" id="rpt-dogs">0</div></div>
+    </div>
+    <div class="section-title">Revenue by Client</div>
+    <div class="card" style="margin:0 20px 16px"><div class="card-body" id="rpt-by-client" style="padding:0 16px"></div></div>
+    <div style="padding:0 20px 16px">
+      <button class="btn btn-secondary btn-full" onclick="exportCSV()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Export All Visits as CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ ROUTE PLANNER ══ -->
+  <div id="screen-route" class="screen">
+    <div class="page-header">
+      <div class="header-row">
+        <div>
+          <h1>Route Planner</h1>
+          <div class="subtitle">Select stops for today's run</div>
+        </div>
+        <button class="btn btn-sm btn-secondary" onclick="clearRouteSelection()">Clear</button>
+      </div>
+    </div>
+
+    <div style="padding:12px 20px 4px">
+      <div class="form-group" style="margin-bottom:10px">
+        <label class="form-label">Your Starting Address</label>
+        <input type="text" class="form-control" id="route-start-addr" placeholder="123 Main St, City, State" autocomplete="street-address">
+      </div>
+    </div>
+
+    <div class="section-title" style="padding-top:4px">Select Clients to Visit</div>
+    <div class="card" style="margin:0 20px 16px">
+      <div id="route-client-list"></div>
+    </div>
+
+    <div id="route-selected-summary" style="padding:0 20px;display:none">
+      <div class="section-title" style="padding:0 0 8px">Stop Order</div>
+      <div class="card" style="margin-bottom:16px">
+        <div id="route-stop-list" style="padding:8px 16px"></div>
+      </div>
+    </div>
+
+    <div style="padding:0 20px 20px;display:flex;flex-direction:column;gap:10px" id="route-launch-btns" style="display:none">
+      <button class="btn btn-primary btn-full" id="route-go-btn" onclick="launchRoute('google')" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        Open in Google Maps
+      </button>
+      <button class="btn btn-secondary btn-full" id="route-apple-btn" onclick="launchRoute('apple')" style="display:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        Open in Apple Maps
+      </button>
+    </div>
+  </div>
+
+  <!-- ══ CLIENT DETAIL ══ -->
+  <div id="screen-client-detail" class="screen">
+    <div class="detail-header">
+      <button class="back-btn" onclick="showScreen('clients')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="detail-title" id="detail-dog-name">Dog</div>
+    </div>
+    <div id="client-detail-body"></div>
+  </div>
+
+  <!-- ══ CLIENT FORM ══ -->
+  <div id="screen-client-form" class="screen">
+    <div class="detail-header">
+      <button class="back-btn" onclick="showScreen('clients')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="detail-title" id="client-form-title">New Client</div>
+    </div>
+    <div class="form-padding">
+      <input type="hidden" id="client-id">
+
+      <!-- OWNER INFO -->
+      <div style="background:var(--accent-light);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:16px">
+        <div style="font-size:12px;font-weight:700;color:var(--accent-dark);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">Owner Info</div>
+        <div class="form-row" style="margin-bottom:12px">
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label">Owner Name</label>
+            <input type="text" class="form-control" id="client-owner" placeholder="Jane Smith" autocomplete="name">
+          </div>
+          <div class="form-group" style="margin-bottom:0">
+            <label class="form-label">Phone</label>
+            <input type="tel" class="form-control" id="client-phone" placeholder="(555) 000-0000" inputmode="tel">
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:0">
+          <label class="form-label">Address</label>
+          <input type="text" class="form-control" id="client-address" placeholder="123 Main St, City, State" autocomplete="street-address">
+        </div>
+      </div>
+
+      <!-- DOGS -->
+      <div style="font-size:12px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px">Dogs</div>
+      <div id="dogs-container"></div>
+      <button class="btn btn-secondary btn-full btn-sm" onclick="addDogBlock()" style="margin-bottom:20px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Add Another Dog
+      </button>
+
+      <button class="btn btn-primary btn-full" onclick="saveClient()" style="font-size:17px;padding:16px">Save Client</button>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- BOTTOM NAV -->
+<nav id="bottom-nav">
+  <button class="nav-btn active" data-tab="dashboard" onclick="showScreen('dashboard')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    <span>Dashboard</span>
+  </button>
+  <button class="nav-btn" data-tab="clients" onclick="showScreen('clients')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    <span>Clients</span>
+  </button>
+  <button class="nav-btn center-btn" data-tab="visit" onclick="showScreen('visit')">
+    <div class="center-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+    </div>
+    <span>New Visit</span>
+  </button>
+  <button class="nav-btn" data-tab="route" onclick="showScreen('route')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+    <span>Route</span>
+  </button>
+  <button class="nav-btn" data-tab="reports" onclick="showScreen('reports')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>Reports</span>
+  </button>
+</nav>
+
+<!-- IMAGE MODAL -->
+<div id="img-modal" class="modal-overlay hidden" onclick="closeModal()">
+  <button class="modal-close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <img id="modal-img" class="modal-img" onclick="event.stopPropagation()">
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+/* ══ DATA ══ */
+const DB = {
+  getClients: () => JSON.parse(localStorage.getItem('mgc_clients') || '[]'),
+  saveClients: d => localStorage.setItem('mgc_clients', JSON.stringify(d)),
+  getVisits: () => JSON.parse(localStorage.getItem('mgc_visits') || '[]'),
+  saveVisits: d => localStorage.setItem('mgc_visits', JSON.stringify(d)),
+};
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+/* ══ NAV ══ */
+function showScreen(name, skipNav) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const el = document.getElementById('screen-' + name);
+  if (el) el.classList.add('active');
+  if (!skipNav) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  }
+  window.scrollTo(0, 0);
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'clients') renderClientList();
+  if (name === 'reports') renderReports();
+  if (name === 'route') renderRoutePlanner();
+  if (name === 'visit') initVisitForm();
+}
+
+/* ══ DASHBOARD ══ */
+function renderDashboard() {
+  const today = todayStr();
+  const now = new Date();
+  const monthKey = now.getFullYear() + '-' + pad(now.getMonth() + 1);
+  document.getElementById('today-date-label').textContent = now.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+  document.getElementById('dash-month-label').textContent = now.toLocaleString('default', { month:'long', year:'numeric' });
+
+  const visits = DB.getVisits();
+  const clients = DB.getClients();
+  const todayV = visits.filter(v => v.date === today);
+  const monthV = visits.filter(v => v.date && v.date.startsWith(monthKey));
+
+  set('dash-today-revenue', '$' + sum(todayV, 'price'));
+  set('dash-today-tips', '$' + sum(todayV, 'tip'));
+  set('dash-today-dogs', todayV.length + (todayV.length === 1 ? ' dog' : ' dogs'));
+  set('dash-month-revenue', '$' + sum(monthV, 'price'));
+  set('dash-month-tips', '$' + sum(monthV, 'tip'));
+
+  const recWrap = document.getElementById('dash-recent-visits');
+  const recent = [...visits].sort((a,b) => b.date.localeCompare(a.date)).slice(0, 6);
+  if (!recent.length) {
+    recWrap.innerHTML = '<div class="empty-state"><p>No visits yet</p></div>';
+    return;
+  }
+  recWrap.innerHTML = recent.map(v => {
+    const c = clients.find(c => c.id === v.clientId);
+    const dog = c ? findDog(c, v.dogId) : null;
+    const dogName = dog ? dog.name : (c ? c.dogs?.[0]?.name || 'Unknown' : 'Unknown');
+    const ts = calcTimeSpent(v.startTime, v.endTime);
+    return `<div class="visit-item">
+      <div class="visit-header">
+        <div>
+          <div class="visit-date">${dogName} <span style="font-weight:400;color:var(--text2)">— ${c ? c.ownerName : ''}</span></div>
+          <div class="visit-details">${v.date} · ${v.serviceType}${ts ? ' · <span class="time-spent-badge">⏱ ' + ts + '</span>' : ''}</div>
+        </div>
+        <div class="visit-price">$${(+v.price||0).toFixed(2)}${+v.tip > 0 ? '<br><span style="font-size:12px;color:var(--green)">+$' + (+v.tip).toFixed(2) + ' tip</span>' : ''}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ══ CLIENT LIST ══ */
+function renderClientList() {
+  const clients = DB.getClients();
+  const visits = DB.getVisits();
+  const q = (document.getElementById('client-search')?.value || '').toLowerCase().trim();
+
+  // Group by owner — but filter by search across all dogs
+  const list = document.getElementById('client-list');
+  const filtered = clients.filter(c => {
+    if (!q) return true;
+    if (c.ownerName?.toLowerCase().includes(q)) return true;
+    return (c.dogs || []).some(d =>
+      d.name?.toLowerCase().includes(q) || d.breed?.toLowerCase().includes(q)
+    );
+  });
+
+  if (!filtered.length) {
+    list.innerHTML = `<div style="padding:0 20px"><div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <p>${q ? 'No clients found' : 'No clients yet.<br>Tap Add to get started.'}</p>
+    </div></div>`;
+    return;
+  }
+
+  const sorted = [...filtered].sort((a,b) => a.ownerName.localeCompare(b.ownerName));
+  list.innerHTML = sorted.map(c => {
+    const clientVisits = visits.filter(v => v.clientId === c.id);
+    const lastVisit = [...clientVisits].sort((a,b) => b.date.localeCompare(a.date))[0];
+    const dogs = c.dogs || [];
+    const dogsHTML = dogs.map(d => {
+      const dv = clientVisits.filter(v => v.dogId === d.id);
+      const lastDV = [...dv].sort((a,b) => b.date.localeCompare(a.date))[0];
+      return `<div class="client-card" onclick="showClientDetail('${c.id}','${d.id}')">
+        <div class="avatar">${(d.name||'?')[0].toUpperCase()}</div>
+        <div class="client-info">
+          <div class="client-name">${d.name}</div>
+          <div class="client-dog">${d.breed || ''}${d.weight ? ' · ' + d.weight + ' lbs' : ''}</div>
+          <div class="client-meta">Last: ${lastDV ? lastDV.date : 'Never'} ${tempBadge(d.temperament)}</div>
+        </div>
+        <div class="client-arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></div>
+      </div>`;
+    }).join('');
+
+    return `<div class="owner-group">
+      <div class="owner-header">
+        <div>
+          <div class="owner-label">${c.ownerName}${c.phone ? ' · ' + c.phone : ''}</div>
+          ${c.address ? `<div class="owner-address">📍 ${c.address}</div>` : ''}
+        </div>
+      </div>
+      <div class="client-list" style="padding-bottom:4px">${dogsHTML}</div>
+    </div>`;
+  }).join('<div class="divider" style="margin:4px 20px 12px"></div>');
+}
+
+/* ══ CLIENT DETAIL ══ */
+function showClientDetail(clientId, dogId) {
+  const clients = DB.getClients();
+  const visits = DB.getVisits();
+  const c = clients.find(x => x.id === clientId);
+  if (!c) return;
+  const dog = (c.dogs || []).find(d => d.id === dogId) || c.dogs?.[0];
+  if (!dog) return;
+
+  document.getElementById('detail-dog-name').textContent = dog.name;
+  const dogVisits = visits.filter(v => v.clientId === clientId && v.dogId === dog.id).sort((a,b) => b.date.localeCompare(a.date));
+  const total = dogVisits.reduce((s,v) => s + (+v.price||0) + (+v.tip||0), 0);
+
+  document.getElementById('client-detail-body').innerHTML = `
+    <div style="padding:16px 20px">
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-body">
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+            <div class="avatar" style="width:58px;height:58px;font-size:24px">${(dog.name||'?')[0].toUpperCase()}</div>
+            <div>
+              <div style="font-size:20px;font-weight:700">${dog.name}</div>
+              <div style="color:var(--text2);font-size:14px">${dog.breed||''}${dog.weight ? ' · ' + dog.weight + ' lbs' : ''}</div>
+              ${tempBadge(dog.temperament)}
+            </div>
+          </div>
+          <div class="divider" style="margin:0 0 12px"></div>
+          ${iRow('Owner', c.ownerName)}
+          ${c.phone ? iRow('Phone', `<a href="tel:${c.phone}" style="color:var(--accent)">${c.phone}</a>`) : ''}
+          ${c.address ? iRow('Address', c.address) : ''}
+          ${iRow('Default Price', '$' + (dog.defaultPrice || 0))}
+          ${dog.notes ? iRow('Notes', dog.notes) : ''}
+          <div style="margin-top:8px;font-size:13px;color:var(--text2)">Visits: <strong>${dogVisits.length}</strong> · Lifetime: <strong>$${total.toFixed(2)}</strong></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+        <button class="btn btn-primary btn-full" onclick="startNewVisitForDog('${clientId}','${dog.id}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+          New Visit
+        </button>
+        <button class="btn btn-secondary btn-full" onclick="showEditClient('${clientId}')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          Edit Client
+        </button>
+      </div>
+      <div class="section-title" style="padding:0 0 8px">Visit History</div>
+      ${dogVisits.length ? dogVisits.map(v => {
+        const ts = calcTimeSpent(v.startTime, v.endTime);
+        return `<div class="visit-item">
+          <div class="visit-header">
+            <div>
+              <div class="visit-date">${v.date} · ${v.serviceType}</div>
+              <div class="visit-details">${v.startTime && v.endTime ? v.startTime + ' – ' + v.endTime : ''}${ts ? ' <span class="time-spent-badge">⏱ ' + ts + '</span>' : ''}${v.bladeLength ? ' · Blade: ' + v.bladeLength : ''}${v.mattingLevel && v.mattingLevel !== 'None' ? ' · Matting: ' + v.mattingLevel : ''}</div>
+              ${v.notes ? `<div style="font-size:12px;color:var(--text2);margin-top:4px;font-style:italic">"${v.notes}"</div>` : ''}
+            </div>
+            <div style="text-align:right">
+              <div class="visit-price">$${(+v.price||0).toFixed(2)}</div>
+              ${+v.tip > 0 ? `<div style="font-size:12px;color:var(--green)">+$${(+v.tip).toFixed(2)} tip</div>` : ''}
+            </div>
+          </div>
+          ${(v.beforePhoto || v.afterPhoto) ? `<div style="display:grid;grid-template-columns:${v.beforePhoto && v.afterPhoto ? '1fr 1fr' : '1fr'};gap:8px;margin-top:10px">
+            ${v.beforePhoto ? `<div><div style="font-size:11px;color:var(--text3);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Before</div><img src="${v.beforePhoto}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="openModalSrc('${v.beforePhoto}')"></div>` : ''}
+            ${v.afterPhoto ? `<div><div style="font-size:11px;color:var(--text3);margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">After</div><img src="${v.afterPhoto}" style="width:100%;height:100px;object-fit:cover;border-radius:8px;cursor:pointer" onclick="openModalSrc('${v.afterPhoto}')"></div>` : ''}
+          </div>` : ''}
+        </div>`;
+      }).join('') : '<div class="empty-state" style="padding:24px 0"><p>No visits yet</p></div>'}
+      <button class="btn btn-danger btn-full" onclick="deleteDog('${clientId}','${dog.id}')" style="margin-top:16px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        Delete ${dog.name}
+      </button>
+    </div>`;
+
+  showScreen('client-detail', true);
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'clients'));
+}
+
+function iRow(label, val) {
+  return `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border)">
+    <span style="font-size:13px;color:var(--text2);font-weight:600">${label}</span>
+    <span style="font-size:14px;font-weight:500;text-align:right;max-width:65%">${val}</span>
+  </div>`;
+}
+
+/* ══ CLIENT FORM — MULTI DOG ══ */
+let dogBlockCount = 0;
+
+function addDogBlock(data) {
+  dogBlockCount++;
+  const idx = dogBlockCount;
+  const d = data || {};
+  const container = document.getElementById('dogs-container');
+  const div = document.createElement('div');
+  div.className = 'dog-block';
+  div.dataset.dogIdx = idx;
+  div.dataset.dogId = d.id || uid();
+  div.innerHTML = `
+    <div class="dog-block-title">
+      Dog ${idx}
+      <button class="remove-dog-btn" onclick="removeDogBlock(this)" ${idx === 1 ? 'style="display:none"' : ''}>Remove</button>
+    </div>
+    <div class="form-row" style="margin-bottom:12px">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Dog Name</label>
+        <input type="text" class="form-control dog-name" placeholder="Biscuit" value="${d.name||''}">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Breed</label>
+        <input type="text" class="form-control dog-breed" placeholder="Goldendoodle" value="${d.breed||''}">
+      </div>
+    </div>
+    <div class="form-row" style="margin-bottom:12px">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Weight (lbs)</label>
+        <input type="number" class="form-control dog-weight" placeholder="45" inputmode="decimal" value="${d.weight||''}">
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Default Price ($)</label>
+        <input type="number" class="form-control dog-price" placeholder="75" inputmode="decimal" step="0.01" value="${d.defaultPrice||''}">
+      </div>
+    </div>
+    <div class="form-group" style="margin-bottom:12px">
+      <label class="form-label">Temperament</label>
+      <select class="form-control dog-temperament">
+        ${['Calm','Anxious','Reactive','Aggressive','Sweet but dramatic'].map(t =>
+          `<option${d.temperament === t ? ' selected' : ''}>${t}</option>`
+        ).join('')}
+      </select>
+    </div>
+    <div class="form-group" style="margin-bottom:0">
+      <label class="form-label">Special Notes</label>
+      <textarea class="form-control dog-notes" placeholder="Allergies, handling tips…" style="min-height:70px">${d.notes||''}</textarea>
+    </div>`;
+  container.appendChild(div);
+}
+
+function removeDogBlock(btn) {
+  btn.closest('.dog-block').remove();
+  // Re-label remaining blocks
+  document.querySelectorAll('.dog-block').forEach((b, i) => {
+    b.querySelector('.dog-block-title').firstChild.textContent = 'Dog ' + (i + 1) + ' ';
+    const rb = b.querySelector('.remove-dog-btn');
+    rb.style.display = i === 0 ? 'none' : '';
+  });
+}
+
+function showAddClient() {
+  document.getElementById('client-form-title').textContent = 'New Client';
+  document.getElementById('client-id').value = '';
+  document.getElementById('client-owner').value = '';
+  document.getElementById('client-phone').value = '';
+  document.getElementById('client-address').value = '';
+  document.getElementById('dogs-container').innerHTML = '';
+  dogBlockCount = 0;
+  addDogBlock();
+  showScreen('client-form', true);
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'clients'));
+}
+
+function showEditClient(clientId) {
+  const c = DB.getClients().find(x => x.id === clientId);
+  if (!c) return;
+  document.getElementById('client-form-title').textContent = 'Edit Client';
+  document.getElementById('client-id').value = c.id;
+  document.getElementById('client-owner').value = c.ownerName || '';
+  document.getElementById('client-phone').value = c.phone || '';
+  document.getElementById('client-address').value = c.address || '';
+  document.getElementById('dogs-container').innerHTML = '';
+  dogBlockCount = 0;
+  (c.dogs || []).forEach(d => addDogBlock(d));
+  if (!c.dogs?.length) addDogBlock();
+  showScreen('client-form', true);
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'clients'));
+}
+
+function saveClient() {
+  const ownerName = document.getElementById('client-owner').value.trim();
+  if (!ownerName) { showToast('Owner name is required'); return; }
+
+  const dogBlocks = document.querySelectorAll('.dog-block');
+  const dogs = [];
+  let valid = true;
+  dogBlocks.forEach(b => {
+    const name = b.querySelector('.dog-name').value.trim();
+    if (!name) { valid = false; return; }
+    dogs.push({
+      id: b.dataset.dogId || uid(),
+      name,
+      breed: b.querySelector('.dog-breed').value.trim(),
+      weight: b.querySelector('.dog-weight').value.trim(),
+      defaultPrice: b.querySelector('.dog-price').value.trim(),
+      temperament: b.querySelector('.dog-temperament').value,
+      notes: b.querySelector('.dog-notes').value.trim(),
+    });
+  });
+  if (!valid || !dogs.length) { showToast('Each dog needs a name'); return; }
+
+  const clients = DB.getClients();
+  const id = document.getElementById('client-id').value;
+  const obj = {
+    id: id || uid(),
+    ownerName,
+    phone: document.getElementById('client-phone').value.trim(),
+    address: document.getElementById('client-address').value.trim(),
+    dogs,
+    createdAt: id ? (clients.find(c => c.id === id)?.createdAt || Date.now()) : Date.now(),
+  };
+
+  if (id) {
+    const idx = clients.findIndex(c => c.id === id);
+    if (idx > -1) clients[idx] = obj; else clients.push(obj);
+  } else {
+    clients.push(obj);
+  }
+  DB.saveClients(clients);
+  showToast('Client saved!');
+  showScreen('clients');
+}
+
+function deleteDog(clientId, dogId) {
+  if (!confirm('Delete this dog and all their visit history?')) return;
+  const clients = DB.getClients();
+  const c = clients.find(x => x.id === clientId);
+  if (!c) return;
+  c.dogs = (c.dogs || []).filter(d => d.id !== dogId);
+  if (!c.dogs.length) {
+    if (!confirm('This owner has no more dogs. Delete the owner too?')) { DB.saveClients(clients); showScreen('clients'); return; }
+    DB.saveClients(clients.filter(x => x.id !== clientId));
+  } else {
+    DB.saveClients(clients);
+  }
+  const visits = DB.getVisits().filter(v => !(v.clientId === clientId && v.dogId === dogId));
+  DB.saveVisits(visits);
+  showToast('Dog removed');
+  showScreen('clients');
+}
+
+/* ══ VISIT FORM ══ */
+let visitPhotos = { before: null, after: null };
+
+function initVisitForm(clientId, dogId) {
+  visitPhotos = { before: null, after: null };
+  document.getElementById('visit-form-title').textContent = 'New Visit';
+  document.getElementById('visit-id').value = '';
+  document.getElementById('visit-date').value = todayStr();
+  document.getElementById('visit-service').value = 'Full Groom';
+  document.getElementById('visit-price').value = '';
+  document.getElementById('visit-tip').value = '';
+  document.getElementById('visit-blade').value = '';
+  document.getElementById('visit-matting').value = 'None';
+  document.getElementById('visit-notes').value = '';
+  document.getElementById('visit-start').value = '';
+  document.getElementById('visit-end').value = '';
+  ['before','after'].forEach(p => {
+    document.getElementById(p + '-preview-wrap').style.display = 'none';
+    document.getElementById(p + '-upload-area').style.display = '';
+    document.getElementById(p + '-photo-input').value = '';
+  });
+
+  const clients = DB.getClients();
+  const sel = document.getElementById('visit-client');
+  // Build options grouped: each dog is one option, value = clientId::dogId
+  let opts = '<option value="">Select a dog…</option>';
+  clients.sort((a,b) => a.ownerName.localeCompare(b.ownerName)).forEach(c => {
+    (c.dogs || []).forEach(d => {
+      opts += `<option value="${c.id}::${d.id}">${d.name} (${c.ownerName})</option>`;
+    });
+  });
+  sel.innerHTML = opts;
+
+  if (clientId && dogId) {
+    sel.value = clientId + '::' + dogId;
+    prefillVisitPrice();
+  }
+}
+
+function startNewVisit() { initVisitForm(); showScreen('visit'); }
+function startNewVisitForDog(clientId, dogId) { initVisitForm(clientId, dogId); showScreen('visit'); }
+function cancelVisit() { showScreen('dashboard'); }
+
+function prefillVisitPrice() {
+  const val = document.getElementById('visit-client').value;
+  if (!val) return;
+  const [clientId, dogId] = val.split('::');
+  const c = DB.getClients().find(x => x.id === clientId);
+  if (!c) return;
+  const dog = (c.dogs || []).find(d => d.id === dogId);
+  if (dog?.defaultPrice) document.getElementById('visit-price').value = dog.defaultPrice;
+}
+
+function saveVisit() {
+  const val = document.getElementById('visit-client').value;
+  const date = document.getElementById('visit-date').value;
+  if (!val) { showToast('Please select a client'); return; }
+  if (!date) { showToast('Please enter a date'); return; }
+  const [clientId, dogId] = val.split('::');
+
+  const visits = DB.getVisits();
+  visits.push({
+    id: uid(), clientId, dogId, date,
+    serviceType: document.getElementById('visit-service').value,
+    price: document.getElementById('visit-price').value || '0',
+    tip: document.getElementById('visit-tip').value || '0',
+    startTime: document.getElementById('visit-start').value,
+    endTime: document.getElementById('visit-end').value,
+    bladeLength: document.getElementById('visit-blade').value.trim(),
+    mattingLevel: document.getElementById('visit-matting').value,
+    notes: document.getElementById('visit-notes').value.trim(),
+    beforePhoto: visitPhotos.before,
+    afterPhoto: visitPhotos.after,
+  });
+  DB.saveVisits(visits);
+  showToast('Visit saved! 🐾');
+  showScreen('dashboard');
+}
+
+/* ══ PHOTOS ══ */
+function handlePhoto(type, input) {
+  const file = input.files[0];
+  if (!file) return;
+  compressImage(file, b64 => {
+    visitPhotos[type] = b64;
+    document.getElementById(type + '-preview').src = b64;
+    document.getElementById(type + '-preview-wrap').style.display = 'block';
+    document.getElementById(type + '-upload-area').style.display = 'none';
+  });
+}
+function removePhoto(type) {
+  visitPhotos[type] = null;
+  document.getElementById(type + '-preview-wrap').style.display = 'none';
+  document.getElementById(type + '-upload-area').style.display = '';
+  document.getElementById(type + '-photo-input').value = '';
+}
+function compressImage(file, cb) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const maxW = 800;
+      let w = img.width, h = img.height;
+      if (w > maxW) { h = Math.round(h * maxW / w); w = maxW; }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      cb(canvas.toDataURL('image/jpeg', 0.7));
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+function openModal(type) { if (visitPhotos[type]) openModalSrc(visitPhotos[type]); }
+function openModalSrc(src) { document.getElementById('modal-img').src = src; document.getElementById('img-modal').classList.remove('hidden'); }
+function closeModal() { document.getElementById('img-modal').classList.add('hidden'); }
+
+/* ══ ROUTE PLANNER ══ */
+let routeSelected = new Set();
+
+function renderRoutePlanner() {
+  routeSelected = new Set();
+  const clients = DB.getClients();
+  const listEl = document.getElementById('route-client-list');
+
+  if (!clients.length) {
+    listEl.innerHTML = '<div class="empty-state" style="padding:32px 20px"><p>No clients yet</p></div>';
+    return;
+  }
+
+  // One row per unique address (owner), showing all dogs
+  listEl.innerHTML = clients
+    .filter(c => c.address)
+    .sort((a,b) => a.ownerName.localeCompare(b.ownerName))
+    .map(c => {
+      const dogNames = (c.dogs || []).map(d => d.name).join(', ');
+      return `<div class="route-client-row" onclick="toggleRouteClient('${c.id}', this)">
+        <div class="route-check" id="rchk-${c.id}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="route-dog-info">
+          <div class="route-dog-name">${c.ownerName}</div>
+          <div class="route-owner">🐾 ${dogNames}</div>
+          <div class="route-addr">📍 ${c.address}</div>
+        </div>
+      </div>`;
+    }).join('');
+
+  if (!clients.filter(c => c.address).length) {
+    listEl.innerHTML = '<div style="padding:16px;font-size:14px;color:var(--text2);text-align:center">Add addresses to clients to use route planning</div>';
+  }
+
+  updateRouteSummary();
+}
+
+function toggleRouteClient(clientId, row) {
+  const chk = document.getElementById('rchk-' + clientId);
+  if (routeSelected.has(clientId)) {
+    routeSelected.delete(clientId);
+    chk.classList.remove('checked');
+  } else {
+    routeSelected.add(clientId);
+    chk.classList.add('checked');
+  }
+  updateRouteSummary();
+}
+
+function clearRouteSelection() {
+  routeSelected.clear();
+  document.querySelectorAll('.route-check').forEach(c => c.classList.remove('checked'));
+  updateRouteSummary();
+}
+
+function updateRouteSummary() {
+  const clients = DB.getClients();
+  const selected = [...routeSelected].map(id => clients.find(c => c.id === id)).filter(Boolean);
+  const summary = document.getElementById('route-selected-summary');
+  const stopList = document.getElementById('route-stop-list');
+  const goBtn = document.getElementById('route-go-btn');
+  const appleBtn = document.getElementById('route-apple-btn');
+
+  if (!selected.length) {
+    summary.style.display = 'none';
+    goBtn.style.display = 'none';
+    appleBtn.style.display = 'none';
+    return;
+  }
+
+  // Order stops by nearest-neighbor from start (or just keep selection order as fallback)
+  const ordered = optimizeRoute(selected);
+
+  summary.style.display = 'block';
+  stopList.innerHTML = ordered.map((c, i) => `
+    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;${i < ordered.length-1 ? 'border-bottom:1px solid var(--border)' : ''}">
+      <div class="stop-badge">${i + 1}</div>
+      <div>
+        <div style="font-weight:600;font-size:14px">${c.ownerName}</div>
+        <div style="font-size:12px;color:var(--text2)">${(c.dogs||[]).map(d=>d.name).join(', ')}</div>
+        <div style="font-size:12px;color:var(--text3)">📍 ${c.address}</div>
+      </div>
+    </div>`).join('');
+
+  goBtn.style.display = '';
+  appleBtn.style.display = '';
+
+  // Store ordered for launch
+  window._routeOrdered = ordered;
+}
+
+function optimizeRoute(clients) {
+  // Nearest-neighbor heuristic using address string similarity as a proxy
+  // (Real geocoding requires an API key; we order alphabetically by address as a reasonable fallback)
+  // If user entered a start address we can at least order by that string proximity
+  return [...clients]; // preserve user-selection order which is reasonable
+}
+
+function launchRoute(mapType) {
+  const clients = window._routeOrdered || [];
+  if (!clients.length) return;
+
+  const startAddr = document.getElementById('route-start-addr').value.trim();
+  const addresses = clients.map(c => c.address).filter(Boolean);
+
+  if (mapType === 'google') {
+    // Google Maps directions URL with waypoints
+    const origin = encodeURIComponent(startAddr || addresses[0]);
+    const destination = encodeURIComponent(addresses[addresses.length - 1]);
+    const waypoints = addresses.slice(startAddr ? 0 : 1, -1).map(encodeURIComponent).join('|');
+    let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`;
+    if (waypoints) url += `&waypoints=${waypoints}`;
+    window.open(url, '_blank');
+  } else {
+    // Apple Maps — supports up to 1 destination natively in URL scheme
+    // Build a multi-stop chain: open last address, with directions from start
+    // Apple Maps URL: maps://? or https://maps.apple.com/?
+    const allAddresses = startAddr ? [startAddr, ...addresses] : addresses;
+    // Apple Maps only supports direct A→B in URL; for multi-stop we open the full list
+    // Best approach: use daddr for single, or open Google Maps on non-Apple devices
+    if (allAddresses.length === 2) {
+      const url = `https://maps.apple.com/?saddr=${encodeURIComponent(allAddresses[0])}&daddr=${encodeURIComponent(allAddresses[1])}&dirflg=d`;
+      window.open(url, '_blank');
+    } else {
+      // Apple Maps multi-stop: chain with + separator in daddr (limited support)
+      // Best we can do: open as a search of each stop in sequence, or use the maps:// scheme
+      const daddr = allAddresses.slice(1).map(encodeURIComponent).join('+to:');
+      const url = `https://maps.apple.com/?saddr=${encodeURIComponent(allAddresses[0])}&daddr=${daddr}&dirflg=d`;
+      window.open(url, '_blank');
+    }
+  }
+}
+
+/* ══ REPORTS ══ */
+function renderReports() {
+  const now = new Date();
+  const monthKey = now.getFullYear() + '-' + pad(now.getMonth() + 1);
+  document.getElementById('reports-month-label').textContent = now.toLocaleString('default', { month:'long', year:'numeric' });
+
+  const visits = DB.getVisits();
+  const clients = DB.getClients();
+  const monthV = visits.filter(v => v.date?.startsWith(monthKey));
+
+  const rev = sum(monthV, 'price');
+  const tips = sum(monthV, 'tip');
+  const avg = monthV.length ? (+rev / monthV.length).toFixed(2) : '0.00';
+
+  set('rpt-revenue', '$' + rev);
+  set('rpt-tips', '$' + tips);
+  set('rpt-avg', '$' + avg);
+  set('rpt-dogs', monthV.length);
+
+  const byClient = {};
+  monthV.forEach(v => {
+    if (!byClient[v.clientId]) byClient[v.clientId] = 0;
+    byClient[v.clientId] += (+v.price||0) + (+v.tip||0);
+  });
+  const sorted = Object.entries(byClient).sort((a,b) => b[1]-a[1]);
+  const wrap = document.getElementById('rpt-by-client');
+  if (!sorted.length) {
+    wrap.innerHTML = '<div style="padding:20px 0;text-align:center;color:var(--text3)">No visits this month</div>';
+  } else {
+    wrap.innerHTML = sorted.map(([cid, total]) => {
+      const c = clients.find(x => x.id === cid);
+      const dogNames = (c?.dogs||[]).map(d=>d.name).join(', ');
+      return `<div class="report-row">
+        <div>
+          <div class="report-name">${c ? c.ownerName : 'Unknown'}</div>
+          <div style="font-size:12px;color:var(--text2)">${dogNames}</div>
+        </div>
+        <div class="report-val">$${total.toFixed(2)}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+/* ══ CSV ══ */
+function exportCSV() {
+  const visits = DB.getVisits();
+  const clients = DB.getClients();
+  const rows = [['Date','Owner','Dog','Breed','Phone','Address','Service','Price','Tip','Start','End','Time Spent','Blade','Matting','Notes']];
+  visits.sort((a,b) => a.date.localeCompare(b.date)).forEach(v => {
+    const c = clients.find(x => x.id === v.clientId) || {};
+    const dog = (c.dogs||[]).find(d => d.id === v.dogId) || {};
+    const ts = calcTimeSpent(v.startTime, v.endTime) || '';
+    rows.push([v.date, c.ownerName||'', dog.name||'', dog.breed||'', c.phone||'', c.address||'', v.serviceType, v.price, v.tip, v.startTime||'', v.endTime||'', ts, v.bladeLength||'', v.mattingLevel||'', (v.notes||'').replace(/"/g,'""')]);
+  });
+  const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type:'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'groomer-visits-' + todayStr() + '.csv';
+  a.click();
+  showToast('CSV downloaded!');
+}
+
+/* ══ HELPERS ══ */
+function todayStr() {
+  const d = new Date();
+  return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+}
+function pad(n) { return String(n).padStart(2,'0'); }
+function set(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+function sum(arr, key) { return arr.reduce((s,v) => s + (+v[key]||0), 0).toFixed(2); }
+function calcTimeSpent(start, end) {
+  if (!start || !end) return null;
+  const [sh, sm] = start.split(':').map(Number);
+  const [eh, em] = end.split(':').map(Number);
+  const mins = (eh*60+em) - (sh*60+sm);
+  if (mins <= 0) return null;
+  const h = Math.floor(mins/60), m = mins%60;
+  return h ? `${h}h ${m}m` : `${m}m`;
+}
+function findDog(client, dogId) { return (client.dogs||[]).find(d => d.id === dogId); }
+function tempBadge(t) {
+  const map = { Calm:'calm', Anxious:'anxious', Reactive:'reactive', Aggressive:'aggressive', 'Sweet but dramatic':'sweet' };
+  return t ? `<span class="badge badge-${map[t]||'calm'}">${t}</span>` : '';
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ══ MIGRATION: upgrade old single-dog clients ══ */
+(function migrateLegacy() {
+  const clients = DB.getClients();
+  let changed = false;
+  clients.forEach(c => {
+    if (!c.dogs) {
+      c.dogs = [{
+        id: uid(),
+        name: c.dogName || 'Unknown',
+        breed: c.breed || '',
+        weight: c.weight || '',
+        defaultPrice: c.defaultPrice || '',
+        temperament: c.temperament || 'Calm',
+        notes: c.notes || '',
+      }];
+      changed = true;
+    }
+  });
+  if (changed) DB.saveClients(clients);
+
+  // Migrate visits without dogId to first dog of client
+  const visits = DB.getVisits();
+  let vchanged = false;
+  visits.forEach(v => {
+    if (!v.dogId) {
+      const c = clients.find(x => x.id === v.clientId);
+      if (c?.dogs?.[0]) { v.dogId = c.dogs[0].id; vchanged = true; }
+    }
+  });
+  if (vchanged) DB.saveVisits(visits);
+})();
+
+/* ══ INIT ══ */
+renderDashboard();
+</script>
+</body>
+</html>
