@@ -126,14 +126,17 @@
   .visit-details{font-size:12px;color:var(--text2);margin-top:4px}
 
   /* PHOTO */
-  .photo-upload-area{border:2px dashed var(--border);border-radius:var(--radius-sm);padding:20px;text-align:center;cursor:pointer;background:var(--surface2);transition:border-color .15s;position:relative}
-  .photo-upload-area:active{border-color:var(--accent);background:var(--accent-light)}
-  .photo-upload-area input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
-  .photo-upload-area svg{width:28px;height:28px;color:var(--text3);margin-bottom:6px}
-  .photo-upload-area p{font-size:13px;color:var(--text2)}
+  .photo-slot{border:2px dashed var(--border);border-radius:var(--radius-sm);background:var(--surface2);overflow:hidden}
+  .photo-slot-btns{display:grid;grid-template-columns:1fr 1fr;gap:0}
+  .photo-slot-btn{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px 8px;cursor:pointer;background:none;border:none;font-family:'DM Sans',sans-serif;color:var(--text2);transition:background .15s;-webkit-tap-highlight-color:transparent;width:100%}
+  .photo-slot-btn:first-child{border-right:1px solid var(--border)}
+  .photo-slot-btn:active{background:var(--accent-light)}
+  .photo-slot-btn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  .photo-slot-btn svg{width:24px;height:24px;color:var(--text3)}
+  .photo-slot-btn span{font-size:12px;font-weight:600}
   .photo-preview-wrap{position:relative;display:inline-block;width:100%}
-  .photo-preview{width:100%;max-height:180px;object-fit:cover;border-radius:var(--radius-sm);display:block;cursor:pointer}
-  .photo-remove{position:absolute;top:8px;right:8px;width:28px;height:28px;background:rgba(0,0,0,.55);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff}
+  .photo-preview{width:100%;max-height:200px;object-fit:cover;border-radius:0 0 var(--radius-sm) var(--radius-sm);display:block;cursor:pointer}
+  .photo-remove{position:absolute;top:8px;right:8px;width:30px;height:30px;background:rgba(0,0,0,.6);border:none;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff}
   .photo-remove svg{width:14px;height:14px}
 
   /* MODAL */
@@ -337,29 +340,47 @@
       <div class="form-row">
         <div class="form-group">
           <label class="form-label">Before Photo</label>
-          <div class="photo-upload-area" id="before-upload-area">
-            <input type="file" accept="image/*" capture="environment" id="before-photo-input" onchange="handlePhoto('before',this)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M16.5 7.5h.01"/></svg>
-            <p>Tap to add</p>
-          </div>
-          <div id="before-preview-wrap" style="display:none;margin-top:8px">
-            <div class="photo-preview-wrap">
-              <img id="before-preview" class="photo-preview" onclick="openModal('before')">
-              <button class="photo-remove" onclick="removePhoto('before')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          <div class="photo-slot" id="before-slot">
+            <div class="photo-slot-btns" id="before-upload-area">
+              <button class="photo-slot-btn" type="button">
+                <input type="file" accept="image/*" capture="environment" id="before-camera-input" onchange="handlePhoto('before',this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M16.5 7.5h.01"/></svg>
+                <span>Camera</span>
+              </button>
+              <button class="photo-slot-btn" type="button">
+                <input type="file" accept="image/*" id="before-photo-input" onchange="handlePhoto('before',this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m21 15-5-5L5 21"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>
+                <span>Library</span>
+              </button>
+            </div>
+            <div id="before-preview-wrap" style="display:none">
+              <div class="photo-preview-wrap">
+                <img id="before-preview" class="photo-preview" onclick="openModal('before')">
+                <button class="photo-remove" onclick="removePhoto('before')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+              </div>
             </div>
           </div>
         </div>
         <div class="form-group">
           <label class="form-label">After Photo</label>
-          <div class="photo-upload-area" id="after-upload-area">
-            <input type="file" accept="image/*" capture="environment" id="after-photo-input" onchange="handlePhoto('after',this)">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M16.5 7.5h.01"/></svg>
-            <p>Tap to add</p>
-          </div>
-          <div id="after-preview-wrap" style="display:none;margin-top:8px">
-            <div class="photo-preview-wrap">
-              <img id="after-preview" class="photo-preview" onclick="openModal('after')">
-              <button class="photo-remove" onclick="removePhoto('after')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+          <div class="photo-slot" id="after-slot">
+            <div class="photo-slot-btns" id="after-upload-area">
+              <button class="photo-slot-btn" type="button">
+                <input type="file" accept="image/*" capture="environment" id="after-camera-input" onchange="handlePhoto('after',this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="12" cy="12" r="4"/><path d="M16.5 7.5h.01"/></svg>
+                <span>Camera</span>
+              </button>
+              <button class="photo-slot-btn" type="button">
+                <input type="file" accept="image/*" id="after-photo-input" onchange="handlePhoto('after',this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m21 15-5-5L5 21"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>
+                <span>Library</span>
+              </button>
+            </div>
+            <div id="after-preview-wrap" style="display:none">
+              <div class="photo-preview-wrap">
+                <img id="after-preview" class="photo-preview" onclick="openModal('after')">
+                <button class="photo-remove" onclick="removePhoto('after')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+              </div>
             </div>
           </div>
         </div>
@@ -901,6 +922,8 @@ function initVisitForm(clientId, dogId) {
     document.getElementById(p + '-preview-wrap').style.display = 'none';
     document.getElementById(p + '-upload-area').style.display = '';
     document.getElementById(p + '-photo-input').value = '';
+    const cam = document.getElementById(p + '-camera-input');
+    if (cam) cam.value = '';
   });
 
   const clients = DB.getClients();
@@ -968,7 +991,7 @@ function handlePhoto(type, input) {
     visitPhotos[type] = b64;
     document.getElementById(type + '-preview').src = b64;
     document.getElementById(type + '-preview-wrap').style.display = 'block';
-    document.getElementById(type + '-upload-area').style.display = 'none';
+    // Keep upload-area visible so they can retake/re-upload without removing first
   });
 }
 function removePhoto(type) {
@@ -976,6 +999,8 @@ function removePhoto(type) {
   document.getElementById(type + '-preview-wrap').style.display = 'none';
   document.getElementById(type + '-upload-area').style.display = '';
   document.getElementById(type + '-photo-input').value = '';
+  const camInput = document.getElementById(type + '-camera-input');
+  if (camInput) camInput.value = '';
 }
 function compressImage(file, cb) {
   const reader = new FileReader();
