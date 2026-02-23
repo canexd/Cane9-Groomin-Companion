@@ -42,7 +42,7 @@
   .nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;padding:4px 2px;color:var(--text3);transition:color .15s;-webkit-tap-highlight-color:transparent}
   .nav-btn.active{color:var(--accent)}
   .nav-btn svg{width:22px;height:22px}
-  .nav-btn span{font-size:10px;font-weight:500;letter-spacing:.2px}
+  .nav-btn span{font-size:9.5px;font-weight:500;letter-spacing:.2px}
   .nav-btn.active span{font-weight:600}
   .nav-btn.center-btn{position:relative;top:-18px}
   .nav-btn.center-btn .center-icon{width:52px;height:52px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(193,125,75,.4);transition:transform .15s}
@@ -201,6 +201,43 @@
   #toast{position:fixed;bottom:calc(var(--nav-h) + var(--safe-bottom) + 12px);left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:12px 20px;border-radius:30px;font-size:14px;font-weight:500;z-index:300;opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .25s}
   #toast.show{opacity:1}
 
+  /* REBOOK SHEET */
+  #rebook-sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:220;display:flex;align-items:flex-end;justify-content:center}
+  #rebook-sheet.hidden{display:none}
+  .rebook-inner{background:var(--surface);border-radius:24px 24px 0 0;width:100%;max-width:480px;padding:24px 20px calc(20px + var(--safe-bottom));box-shadow:var(--shadow-lg);animation:slideUp .25s ease}
+  @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .rebook-inner h3{font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:4px}
+  .rebook-inner p{font-size:14px;color:var(--text2);margin-bottom:20px}
+  .rebook-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .rebook-opt{padding:16px 12px;border:1.5px solid var(--border);border-radius:var(--radius-sm);background:var(--surface2);cursor:pointer;text-align:center;font-family:'DM Sans',sans-serif;transition:border-color .15s,background .15s}
+  .rebook-opt:active{border-color:var(--accent);background:var(--accent-light)}
+  .rebook-opt strong{display:block;font-size:17px;font-weight:700;color:var(--text)}
+  .rebook-opt span{font-size:12px;color:var(--text2)}
+
+  /* UPCOMING SCREEN */
+  .upcoming-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:border-color .15s}
+  .upcoming-card:active{border-color:var(--accent)}
+  .days-badge{min-width:52px;height:52px;border-radius:var(--radius-sm);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'DM Serif Display',serif}
+  .days-badge.overdue{background:var(--red-light);color:var(--red)}
+  .days-badge.today{background:var(--accent-light);color:var(--accent-dark)}
+  .days-badge.soon{background:var(--yellow-light);color:var(--yellow)}
+  .days-badge.upcoming{background:var(--green-light);color:var(--green)}
+  .days-badge .days-num{font-size:20px;line-height:1}
+  .days-badge .days-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-family:'DM Sans',sans-serif}
+  .upcoming-info{flex:1;min-width:0}
+  .upcoming-name{font-weight:700;font-size:15px}
+  .upcoming-sub{font-size:13px;color:var(--text2);margin-top:2px}
+  .upcoming-date{font-size:12px;color:var(--text3);margin-top:2px}
+
+  /* ROUTE TIME INPUT */
+  .route-time-input{width:90px;padding:6px 10px;background:var(--surface);border:1.5px solid var(--border);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none;-webkit-appearance:none}
+  .route-time-input:focus{border-color:var(--accent)}
+
+  /* SAVED ADDR CHIP */
+  .saved-addr-row{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+  .addr-chip{padding:6px 12px;background:var(--accent-light);color:var(--accent-dark);border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:background .15s}
+  .addr-chip:active{background:var(--accent);color:#fff}
+
   @supports (-webkit-touch-callout:none){.form-control{font-size:16px}}
 </style>
 </head>
@@ -247,6 +284,9 @@
       <button class="btn btn-secondary" onclick="showScreen('clients')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
         Clients
+      </button>
+      <button class="btn btn-secondary" onclick="showScreen('route')" style="padding:14px 14px">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
       </button>
     </div>
     <div class="section-title">Recent Visits</div>
@@ -299,6 +339,10 @@
             <option>Nails</option><option>De-shed</option><option>Custom</option>
           </select>
         </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Appointment Time <span style="font-weight:400;color:var(--text3);text-transform:none;font-size:11px">(scheduled)</span></label>
+        <input type="time" class="form-control" id="visit-appt-time" placeholder="When client expects you">
       </div>
       <div class="form-row">
         <div class="form-group">
@@ -415,43 +459,71 @@
   <div id="screen-route" class="screen">
     <div class="page-header">
       <div class="header-row">
-        <div>
-          <h1>Route Planner</h1>
-          <div class="subtitle">Select stops for today's run</div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <button class="back-btn" onclick="showScreen('dashboard')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <div>
+            <h1>Route Planner</h1>
+            <div class="subtitle">Build today's stop list</div>
+          </div>
         </div>
         <button class="btn btn-sm btn-secondary" onclick="clearRouteSelection()">Clear</button>
       </div>
     </div>
 
-    <div style="padding:12px 20px 4px">
+    <div style="padding:14px 20px 4px">
       <div class="form-group" style="margin-bottom:10px">
-        <label class="form-label">Your Starting Address</label>
-        <input type="text" class="form-control" id="route-start-addr" placeholder="123 Main St, City, State" autocomplete="street-address">
+        <label class="form-label">Starting Address</label>
+        <input type="text" class="form-control" id="route-start-addr" placeholder="Your home or van location" autocomplete="street-address" oninput="saveRouteAddresses()">
+        <div class="saved-addr-row" id="route-start-saved"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:4px">
+        <label class="form-label">Ending Address</label>
+        <input type="text" class="form-control" id="route-end-addr" placeholder="Where you finish (optional)" autocomplete="street-address" oninput="saveRouteAddresses()">
+        <div class="saved-addr-row" id="route-end-saved"></div>
       </div>
     </div>
 
-    <div class="section-title" style="padding-top:4px">Select Clients to Visit</div>
+    <div class="section-title" style="padding-top:8px">Select Clients — Set Appt Times</div>
     <div class="card" style="margin:0 20px 16px">
       <div id="route-client-list"></div>
     </div>
 
     <div id="route-selected-summary" style="padding:0 20px;display:none">
-      <div class="section-title" style="padding:0 0 8px">Stop Order</div>
+      <div class="section-title" style="padding:0 0 8px">
+        Route Order
+        <span style="font-size:11px;color:var(--text3);font-weight:400;text-transform:none;letter-spacing:0"> — sorted by appointment time</span>
+      </div>
       <div class="card" style="margin-bottom:16px">
         <div id="route-stop-list" style="padding:8px 16px"></div>
       </div>
     </div>
 
-    <div style="padding:0 20px 20px;display:flex;flex-direction:column;gap:10px" id="route-launch-btns" style="display:none">
-      <button class="btn btn-primary btn-full" id="route-go-btn" onclick="launchRoute('google')" style="display:none">
+    <div style="padding:0 20px 20px;display:flex;flex-direction:column;gap:10px">
+      <button class="btn btn-primary btn-full" id="route-go-btn" onclick="launchRoute('google')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
         Open in Google Maps
       </button>
-      <button class="btn btn-secondary btn-full" id="route-apple-btn" onclick="launchRoute('apple')" style="display:none">
+      <button class="btn btn-secondary btn-full" id="route-apple-btn" onclick="launchRoute('apple')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
         Open in Apple Maps
       </button>
+      <div id="route-no-stops-hint" style="text-align:center;font-size:13px;color:var(--text3);padding:4px 0">Select clients above to build your route</div>
     </div>
+  </div>
+
+  <!-- ══ UPCOMING ══ -->
+  <div id="screen-upcoming" class="screen">
+    <div class="page-header">
+      <div class="header-row">
+        <div>
+          <h1>Upcoming 📅</h1>
+          <div class="subtitle" id="upcoming-subtitle"></div>
+        </div>
+      </div>
+    </div>
+    <div id="upcoming-list" style="padding:12px 20px 20px"></div>
   </div>
 
   <!-- ══ CLIENT DETAIL ══ -->
@@ -513,7 +585,7 @@
 <nav id="bottom-nav">
   <button class="nav-btn active" data-tab="dashboard" onclick="showScreen('dashboard')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-    <span>Dashboard</span>
+    <span>Home</span>
   </button>
   <button class="nav-btn" data-tab="clients" onclick="showScreen('clients')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
@@ -525,9 +597,9 @@
     </div>
     <span>New Visit</span>
   </button>
-  <button class="nav-btn" data-tab="route" onclick="showScreen('route')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
-    <span>Route</span>
+  <button class="nav-btn" data-tab="upcoming" onclick="showScreen('upcoming')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
+    <span>Upcoming</span>
   </button>
   <button class="nav-btn" data-tab="reports" onclick="showScreen('reports')">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
@@ -541,6 +613,21 @@
   <img id="modal-img" class="modal-img" onclick="event.stopPropagation()">
 </div>
 
+<!-- REBOOK SHEET -->
+<div id="rebook-sheet" class="hidden">
+  <div class="rebook-inner" onclick="event.stopPropagation()">
+    <h3 id="rebook-title">Rebook</h3>
+    <p id="rebook-sub">When should they come back?</p>
+    <div class="rebook-grid">
+      <button class="rebook-opt" onclick="confirmRebook(2)"><strong>2 weeks</strong><span id="rebook-date-2"></span></button>
+      <button class="rebook-opt" onclick="confirmRebook(4)"><strong>4 weeks</strong><span id="rebook-date-4"></span></button>
+      <button class="rebook-opt" onclick="confirmRebook(6)"><strong>6 weeks</strong><span id="rebook-date-6"></span></button>
+      <button class="rebook-opt" onclick="confirmRebook(8)"><strong>8 weeks</strong><span id="rebook-date-8"></span></button>
+    </div>
+    <button class="btn btn-secondary btn-full btn-sm" onclick="dismissRebook()">Skip for now</button>
+  </div>
+</div>
+
 <!-- TOAST -->
 <div id="toast"></div>
 
@@ -551,6 +638,10 @@ const DB = {
   saveClients: d => localStorage.setItem('mgc_clients', JSON.stringify(d)),
   getVisits: () => JSON.parse(localStorage.getItem('mgc_visits') || '[]'),
   saveVisits: d => localStorage.setItem('mgc_visits', JSON.stringify(d)),
+  getRebooks: () => JSON.parse(localStorage.getItem('mgc_rebooks') || '[]'),
+  saveRebooks: d => localStorage.setItem('mgc_rebooks', JSON.stringify(d)),
+  getRoutePrefs: () => JSON.parse(localStorage.getItem('mgc_route_prefs') || '{}'),
+  saveRoutePrefs: d => localStorage.setItem('mgc_route_prefs', JSON.stringify(d)),
 };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2);
 
@@ -567,6 +658,7 @@ function showScreen(name, skipNav) {
   if (name === 'clients') renderClientList();
   if (name === 'reports') renderReports();
   if (name === 'route') renderRoutePlanner();
+  if (name === 'upcoming') renderUpcoming();
   if (name === 'visit') initVisitForm();
 }
 
@@ -905,7 +997,7 @@ function deleteDog(clientId, dogId) {
 /* ══ VISIT FORM ══ */
 let visitPhotos = { before: null, after: null };
 
-function initVisitForm(clientId, dogId) {
+function initVisitForm(clientId, dogId, apptTime) {
   visitPhotos = { before: null, after: null };
   document.getElementById('visit-form-title').textContent = 'New Visit';
   document.getElementById('visit-id').value = '';
@@ -918,6 +1010,7 @@ function initVisitForm(clientId, dogId) {
   document.getElementById('visit-notes').value = '';
   document.getElementById('visit-start').value = '';
   document.getElementById('visit-end').value = '';
+  document.getElementById('visit-appt-time').value = apptTime || '';
   ['before','after'].forEach(p => {
     document.getElementById(p + '-preview-wrap').style.display = 'none';
     document.getElementById(p + '-upload-area').style.display = '';
@@ -944,7 +1037,7 @@ function initVisitForm(clientId, dogId) {
 }
 
 function startNewVisit() { initVisitForm(); showScreen('visit'); }
-function startNewVisitForDog(clientId, dogId) { initVisitForm(clientId, dogId); showScreen('visit'); }
+function startNewVisitForDog(clientId, dogId, apptTime) { initVisitForm(clientId, dogId, apptTime); showScreen('visit'); }
 function cancelVisit() { showScreen('dashboard'); }
 
 function prefillVisitPrice() {
@@ -965,11 +1058,12 @@ function saveVisit() {
   const [clientId, dogId] = val.split('::');
 
   const visits = DB.getVisits();
-  visits.push({
+  const newVisit = {
     id: uid(), clientId, dogId, date,
     serviceType: document.getElementById('visit-service').value,
     price: document.getElementById('visit-price').value || '0',
     tip: document.getElementById('visit-tip').value || '0',
+    apptTime: document.getElementById('visit-appt-time').value || '',
     startTime: document.getElementById('visit-start').value,
     endTime: document.getElementById('visit-end').value,
     bladeLength: document.getElementById('visit-blade').value.trim(),
@@ -977,10 +1071,12 @@ function saveVisit() {
     notes: document.getElementById('visit-notes').value.trim(),
     beforePhoto: visitPhotos.before,
     afterPhoto: visitPhotos.after,
-  });
+  };
+  visits.push(newVisit);
   DB.saveVisits(visits);
-  showToast('Visit saved! 🐾');
-  showScreen('dashboard');
+
+  // Show rebook prompt
+  showRebookSheet(clientId, dogId);
 }
 
 /* ══ PHOTOS ══ */
@@ -1025,43 +1121,81 @@ function closeModal() { document.getElementById('img-modal').classList.add('hidd
 
 /* ══ ROUTE PLANNER ══ */
 let routeSelected = new Set();
+let routeApptTimes = {}; // clientId -> time string
+
+function saveRouteAddresses() {
+  const prefs = DB.getRoutePrefs();
+  const s = document.getElementById('route-start-addr')?.value.trim();
+  const e = document.getElementById('route-end-addr')?.value.trim();
+  if (s) prefs.startAddr = s;
+  if (e) prefs.endAddr = e;
+  DB.saveRoutePrefs(prefs);
+}
 
 function renderRoutePlanner() {
   routeSelected = new Set();
+  routeApptTimes = {};
   const clients = DB.getClients();
+  const prefs = DB.getRoutePrefs();
+
+  // Restore saved addresses
+  const startEl = document.getElementById('route-start-addr');
+  const endEl = document.getElementById('route-end-addr');
+  if (startEl && prefs.startAddr) startEl.value = prefs.startAddr;
+  if (endEl && prefs.endAddr) endEl.value = prefs.endAddr;
+
+  // Show saved chips
+  renderSavedAddrChips();
+
   const listEl = document.getElementById('route-client-list');
+  const withAddr = clients.filter(c => c.address);
 
   if (!clients.length) {
     listEl.innerHTML = '<div class="empty-state" style="padding:32px 20px"><p>No clients yet</p></div>';
     return;
   }
-
-  // One row per unique address (owner), showing all dogs
-  listEl.innerHTML = clients
-    .filter(c => c.address)
-    .sort((a,b) => a.ownerName.localeCompare(b.ownerName))
-    .map(c => {
-      const dogNames = (c.dogs || []).map(d => d.name).join(', ');
-      return `<div class="route-client-row" onclick="toggleRouteClient('${c.id}', this)">
-        <div class="route-check" id="rchk-${c.id}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
-        </div>
-        <div class="route-dog-info">
-          <div class="route-dog-name">${c.ownerName}</div>
-          <div class="route-owner">🐾 ${dogNames}</div>
-          <div class="route-addr">📍 ${c.address}</div>
-        </div>
-      </div>`;
-    }).join('');
-
-  if (!clients.filter(c => c.address).length) {
+  if (!withAddr.length) {
     listEl.innerHTML = '<div style="padding:16px;font-size:14px;color:var(--text2);text-align:center">Add addresses to clients to use route planning</div>';
+    return;
   }
+
+  listEl.innerHTML = withAddr.sort((a,b) => a.ownerName.localeCompare(b.ownerName)).map(c => {
+    const dogNames = (c.dogs || []).map(d => d.name).join(', ');
+    return `<div class="route-client-row" id="rrow-${c.id}">
+      <div class="route-check" id="rchk-${c.id}" onclick="toggleRouteClient('${c.id}')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="route-dog-info" onclick="toggleRouteClient('${c.id}')">
+        <div class="route-dog-name">${c.ownerName}</div>
+        <div class="route-owner">🐾 ${dogNames}</div>
+        <div class="route-addr">📍 ${c.address}</div>
+      </div>
+      <input type="time" class="route-time-input" id="rtime-${c.id}" placeholder="Appt" title="Appointment time"
+        onchange="setRouteApptTime('${c.id}', this.value)" onclick="event.stopPropagation()">
+    </div>`;
+  }).join('');
 
   updateRouteSummary();
 }
 
-function toggleRouteClient(clientId, row) {
+function renderSavedAddrChips() {
+  const prefs = DB.getRoutePrefs();
+  const startSaved = document.getElementById('route-start-saved');
+  const endSaved = document.getElementById('route-end-saved');
+  if (startSaved && prefs.startAddr) {
+    startSaved.innerHTML = `<button class="addr-chip" onclick="document.getElementById('route-start-addr').value='${prefs.startAddr.replace(/'/g,"\\'")}';saveRouteAddresses()">↩ ${prefs.startAddr}</button>`;
+  }
+  if (endSaved && prefs.endAddr) {
+    endSaved.innerHTML = `<button class="addr-chip" onclick="document.getElementById('route-end-addr').value='${prefs.endAddr.replace(/'/g,"\\'")}';saveRouteAddresses()">↩ ${prefs.endAddr}</button>`;
+  }
+}
+
+function setRouteApptTime(clientId, time) {
+  routeApptTimes[clientId] = time;
+  updateRouteSummary();
+}
+
+function toggleRouteClient(clientId) {
   const chk = document.getElementById('rchk-' + clientId);
   if (routeSelected.has(clientId)) {
     routeSelected.delete(clientId);
@@ -1075,7 +1209,9 @@ function toggleRouteClient(clientId, row) {
 
 function clearRouteSelection() {
   routeSelected.clear();
+  routeApptTimes = {};
   document.querySelectorAll('.route-check').forEach(c => c.classList.remove('checked'));
+  document.querySelectorAll('.route-time-input').forEach(i => i.value = '');
   updateRouteSummary();
 }
 
@@ -1086,75 +1222,199 @@ function updateRouteSummary() {
   const stopList = document.getElementById('route-stop-list');
   const goBtn = document.getElementById('route-go-btn');
   const appleBtn = document.getElementById('route-apple-btn');
+  const hint = document.getElementById('route-no-stops-hint');
 
   if (!selected.length) {
     summary.style.display = 'none';
-    goBtn.style.display = 'none';
-    appleBtn.style.display = 'none';
+    goBtn.disabled = true; goBtn.style.opacity = '0.4';
+    appleBtn.disabled = true; appleBtn.style.opacity = '0.4';
+    if (hint) hint.style.display = '';
     return;
   }
 
-  // Order stops by nearest-neighbor from start (or just keep selection order as fallback)
-  const ordered = optimizeRoute(selected);
+  goBtn.disabled = false; goBtn.style.opacity = '1';
+  appleBtn.disabled = false; appleBtn.style.opacity = '1';
+  if (hint) hint.style.display = 'none';
+
+  // Sort by appointment time — clients with no time go to end
+  const ordered = [...selected].sort((a, b) => {
+    const ta = routeApptTimes[a.id] || '99:99';
+    const tb = routeApptTimes[b.id] || '99:99';
+    return ta.localeCompare(tb);
+  });
 
   summary.style.display = 'block';
-  stopList.innerHTML = ordered.map((c, i) => `
-    <div style="display:flex;align-items:center;gap:12px;padding:10px 0;${i < ordered.length-1 ? 'border-bottom:1px solid var(--border)' : ''}">
+  stopList.innerHTML = ordered.map((c, i) => {
+    const appt = routeApptTimes[c.id];
+    const dogNames = (c.dogs||[]).map(d=>d.name).join(', ');
+    return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;${i < ordered.length-1 ? 'border-bottom:1px solid var(--border)' : ''}">
       <div class="stop-badge">${i + 1}</div>
-      <div>
-        <div style="font-weight:600;font-size:14px">${c.ownerName}</div>
-        <div style="font-size:12px;color:var(--text2)">${(c.dogs||[]).map(d=>d.name).join(', ')}</div>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:14px">${c.ownerName}${appt ? ' <span style="color:var(--accent);font-size:13px">@ ' + fmt12(appt) + '</span>' : ''}</div>
+        <div style="font-size:12px;color:var(--text2)">🐾 ${dogNames}</div>
         <div style="font-size:12px;color:var(--text3)">📍 ${c.address}</div>
       </div>
-    </div>`).join('');
+      <button style="background:var(--accent-light);color:var(--accent-dark);border:none;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer" onclick="startNewVisitForDog('${c.id}','${(c.dogs||[])[0]?.id||''}','${routeApptTimes[c.id]||''}')">
+        + Visit
+      </button>
+    </div>`;
+  }).join('');
 
-  goBtn.style.display = '';
-  appleBtn.style.display = '';
-
-  // Store ordered for launch
   window._routeOrdered = ordered;
 }
 
-function optimizeRoute(clients) {
-  // Nearest-neighbor heuristic using address string similarity as a proxy
-  // (Real geocoding requires an API key; we order alphabetically by address as a reasonable fallback)
-  // If user entered a start address we can at least order by that string proximity
-  return [...clients]; // preserve user-selection order which is reasonable
+function fmt12(t) {
+  if (!t) return '';
+  const [h, m] = t.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  return ((h % 12) || 12) + ':' + String(m).padStart(2,'0') + ' ' + ampm;
 }
 
 function launchRoute(mapType) {
   const clients = window._routeOrdered || [];
   if (!clients.length) return;
 
-  const startAddr = document.getElementById('route-start-addr').value.trim();
-  const addresses = clients.map(c => c.address).filter(Boolean);
+  saveRouteAddresses();
+  const prefs = DB.getRoutePrefs();
+  const startAddr = document.getElementById('route-start-addr').value.trim() || prefs.startAddr || '';
+  const endAddr = document.getElementById('route-end-addr').value.trim() || prefs.endAddr || '';
+  const stopAddresses = clients.map(c => c.address).filter(Boolean);
+
+  const allAddresses = [
+    startAddr || stopAddresses[0],
+    ...stopAddresses.slice(startAddr ? 0 : 1),
+    ...(endAddr && endAddr !== startAddr ? [endAddr] : []),
+  ].filter(Boolean);
 
   if (mapType === 'google') {
-    // Google Maps directions URL with waypoints
-    const origin = encodeURIComponent(startAddr || addresses[0]);
-    const destination = encodeURIComponent(addresses[addresses.length - 1]);
-    const waypoints = addresses.slice(startAddr ? 0 : 1, -1).map(encodeURIComponent).join('|');
+    const origin = encodeURIComponent(allAddresses[0]);
+    const destination = encodeURIComponent(allAddresses[allAddresses.length - 1]);
+    const waypoints = allAddresses.slice(1, -1).map(encodeURIComponent).join('|');
     let url = `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=driving`;
     if (waypoints) url += `&waypoints=${waypoints}`;
     window.open(url, '_blank');
   } else {
-    // Apple Maps — supports up to 1 destination natively in URL scheme
-    // Build a multi-stop chain: open last address, with directions from start
-    // Apple Maps URL: maps://? or https://maps.apple.com/?
-    const allAddresses = startAddr ? [startAddr, ...addresses] : addresses;
-    // Apple Maps only supports direct A→B in URL; for multi-stop we open the full list
-    // Best approach: use daddr for single, or open Google Maps on non-Apple devices
     if (allAddresses.length === 2) {
       const url = `https://maps.apple.com/?saddr=${encodeURIComponent(allAddresses[0])}&daddr=${encodeURIComponent(allAddresses[1])}&dirflg=d`;
       window.open(url, '_blank');
     } else {
-      // Apple Maps multi-stop: chain with + separator in daddr (limited support)
-      // Best we can do: open as a search of each stop in sequence, or use the maps:// scheme
       const daddr = allAddresses.slice(1).map(encodeURIComponent).join('+to:');
       const url = `https://maps.apple.com/?saddr=${encodeURIComponent(allAddresses[0])}&daddr=${daddr}&dirflg=d`;
       window.open(url, '_blank');
     }
   }
+}
+
+/* ══ REBOOK ══ */
+let _rebookClientId = null, _rebookDogId = null;
+
+function showRebookSheet(clientId, dogId) {
+  _rebookClientId = clientId;
+  _rebookDogId = dogId;
+  const clients = DB.getClients();
+  const c = clients.find(x => x.id === clientId);
+  const dog = (c?.dogs||[]).find(d => d.id === dogId) || c?.dogs?.[0];
+  document.getElementById('rebook-title').textContent = 'Rebook ' + (dog?.name || 'Dog') + '?';
+  document.getElementById('rebook-sub').textContent = 'Schedule their next appointment';
+  [2,4,6,8].forEach(w => {
+    const d = new Date();
+    d.setDate(d.getDate() + w * 7);
+    document.getElementById('rebook-date-' + w).textContent = d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+  });
+  document.getElementById('rebook-sheet').classList.remove('hidden');
+}
+
+function confirmRebook(weeks) {
+  const d = new Date();
+  d.setDate(d.getDate() + weeks * 7);
+  const dateStr = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+  const rebooks = DB.getRebooks();
+  // Remove any existing rebook for same dog
+  const filtered = rebooks.filter(r => !(r.clientId === _rebookClientId && r.dogId === _rebookDogId));
+  filtered.push({ id: uid(), clientId: _rebookClientId, dogId: _rebookDogId, date: dateStr, createdAt: Date.now() });
+  DB.saveRebooks(filtered);
+  dismissRebook();
+  showToast('Visit saved! Rebook set for ' + d.toLocaleDateString('en-US', { month:'short', day:'numeric' }) + ' 🐾');
+  showScreen('dashboard');
+}
+
+function dismissRebook() {
+  document.getElementById('rebook-sheet').classList.add('hidden');
+  showToast('Visit saved! 🐾');
+  showScreen('dashboard');
+}
+
+/* ══ UPCOMING ══ */
+function renderUpcoming() {
+  const rebooks = DB.getRebooks();
+  const clients = DB.getClients();
+  const today = todayStr();
+  const now = new Date();
+
+  const list = document.getElementById('upcoming-list');
+  const sub = document.getElementById('upcoming-subtitle');
+
+  const upcoming = rebooks
+    .map(r => {
+      const c = clients.find(x => x.id === r.clientId);
+      const dog = (c?.dogs||[]).find(d => d.id === r.dogId);
+      if (!c || !dog) return null;
+      const apptDate = new Date(r.date + 'T00:00:00');
+      const diffTime = apptDate - new Date(today + 'T00:00:00');
+      const diffDays = Math.round(diffTime / (1000*60*60*24));
+      return { ...r, c, dog, apptDate, diffDays };
+    })
+    .filter(Boolean)
+    .sort((a,b) => a.date.localeCompare(b.date));
+
+  const overdue = upcoming.filter(r => r.diffDays < 0).length;
+  const thisWeek = upcoming.filter(r => r.diffDays >= 0 && r.diffDays <= 7).length;
+  sub.textContent = `${upcoming.length} upcoming${overdue ? ' · ' + overdue + ' overdue' : ''}${thisWeek ? ' · ' + thisWeek + ' this week' : ''}`;
+
+  if (!upcoming.length) {
+    list.innerHTML = `<div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      <p>No upcoming appointments.<br>Save a visit and set a rebook date!</p>
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = upcoming.map(r => {
+    let badgeClass = 'upcoming', daysLabel = 'days', daysNum = r.diffDays;
+    if (r.diffDays < 0) { badgeClass = 'overdue'; daysNum = Math.abs(r.diffDays); daysLabel = 'late'; }
+    else if (r.diffDays === 0) { badgeClass = 'today'; daysNum = ''; daysLabel = 'TODAY'; }
+    else if (r.diffDays <= 7) { badgeClass = 'soon'; }
+
+    const displayDate = r.apptDate.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+    const dogAvatar = (r.dog.name||'?')[0].toUpperCase();
+
+    return `<div class="upcoming-card" onclick="startNewVisitForDog('${r.c.id}','${r.dog.id}')">
+      <div class="days-badge ${badgeClass}">
+        <div class="days-num">${daysNum}</div>
+        <div class="days-lbl">${daysLabel}</div>
+      </div>
+      <div style="width:38px;height:38px;min-width:38px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-family:'DM Serif Display',serif;font-size:16px;color:var(--accent)">${dogAvatar}</div>
+      <div class="upcoming-info">
+        <div class="upcoming-name">${r.dog.name}</div>
+        <div class="upcoming-sub">${r.c.ownerName}${r.c.phone ? ' · ' + r.c.phone : ''}</div>
+        <div class="upcoming-date">📅 ${displayDate}${r.c.address ? ' · 📍 ' + r.c.address : ''}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+        <button style="background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif" onclick="event.stopPropagation();startNewVisitForDog('${r.c.id}','${r.dog.id}')">
+          Start
+        </button>
+        <button style="background:var(--red-light);color:var(--red);border:none;border-radius:8px;padding:4px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif" onclick="event.stopPropagation();deleteRebook('${r.id}')">
+          Remove
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function deleteRebook(id) {
+  DB.saveRebooks(DB.getRebooks().filter(r => r.id !== id));
+  renderUpcoming();
+  showToast('Rebook removed');
 }
 
 /* ══ REPORTS ══ */
@@ -1204,12 +1464,12 @@ function renderReports() {
 function exportCSV() {
   const visits = DB.getVisits();
   const clients = DB.getClients();
-  const rows = [['Date','Owner','Dog','Breed','Phone','Address','Service','Price','Tip','Start','End','Time Spent','Blade','Matting','Notes']];
+  const rows = [['Date','Owner','Dog','Breed','Phone','Address','Service','Appt Time','Price','Tip','Start','End','Time Spent','Blade','Matting','Notes']];
   visits.sort((a,b) => a.date.localeCompare(b.date)).forEach(v => {
     const c = clients.find(x => x.id === v.clientId) || {};
     const dog = (c.dogs||[]).find(d => d.id === v.dogId) || {};
     const ts = calcTimeSpent(v.startTime, v.endTime) || '';
-    rows.push([v.date, c.ownerName||'', dog.name||'', dog.breed||'', c.phone||'', c.address||'', v.serviceType, v.price, v.tip, v.startTime||'', v.endTime||'', ts, v.bladeLength||'', v.mattingLevel||'', (v.notes||'').replace(/"/g,'""')]);
+    rows.push([v.date, c.ownerName||'', dog.name||'', dog.breed||'', c.phone||'', c.address||'', v.serviceType, v.apptTime||'', v.price, v.tip, v.startTime||'', v.endTime||'', ts, v.bladeLength||'', v.mattingLevel||'', (v.notes||'').replace(/"/g,'""')]);
   });
   const csv = rows.map(r => r.map(c => `"${c}"`).join(',')).join('\n');
   const blob = new Blob([csv], { type:'text/csv' });
