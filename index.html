@@ -880,11 +880,12 @@ function addDogBlock(data) {
     </div>
     <div class="form-group" style="margin-bottom:12px">
       <label class="form-label">Temperament</label>
-      <select class="form-control dog-temperament">
-        ${['Calm','Anxious','Reactive','Aggressive','Sweet but dramatic'].map(t =>
-          `<option${d.temperament === t ? ' selected' : ''}>${t}</option>`
-        ).join('')}
+      <select class="form-control dog-temperament" onchange="handleTempChange(this)">
+        ${getTemperamentOptions(d.temperament)}
       </select>
+      <input type="text" class="form-control dog-temperament-custom" placeholder="Describe their temperament…"
+        style="margin-top:8px;display:${isCustomTemp(d.temperament) ? 'block' : 'none'}"
+        value="${isCustomTemp(d.temperament) ? d.temperament : ''}">
     </div>
     <div class="form-group" style="margin-bottom:0">
       <label class="form-label">Special Notes</label>
@@ -948,7 +949,7 @@ function saveClient() {
       breed: b.querySelector('.dog-breed').value.trim(),
       weight: b.querySelector('.dog-weight').value.trim(),
       defaultPrice: b.querySelector('.dog-price').value.trim(),
-      temperament: b.querySelector('.dog-temperament').value,
+      temperament: resolveTemperament(b),
       notes: b.querySelector('.dog-notes').value.trim(),
     });
   });
@@ -1174,6 +1175,29 @@ function renderRoutePlanner() {
         onchange="setRouteApptTime('${c.id}', this.value)" onclick="event.stopPropagation()">
     </div>`;
   }).join('');
+
+  // Auto-select clients who have a visit scheduled for today with an appointment time
+  const today = todayStr();
+  const visits = DB.getVisits();
+  const todayScheduled = visits.filter(v => v.date === today && v.apptTime);
+  let autoCount = 0;
+  todayScheduled.forEach(v => {
+    const client = clients.find(c => c.id === v.clientId);
+    if (!client || !client.address) return;
+    if (!routeSelected.has(v.clientId)) {
+      routeSelected.add(v.clientId);
+      const chk = document.getElementById('rchk-' + v.clientId);
+      if (chk) chk.classList.add('checked');
+      autoCount++;
+    }
+    // Pre-fill appointment time (earliest if multiple visits same client today)
+    const timeEl = document.getElementById('rtime-' + v.clientId);
+    if (timeEl && (!timeEl.value || v.apptTime < timeEl.value)) {
+      timeEl.value = v.apptTime;
+      routeApptTimes[v.clientId] = v.apptTime;
+    }
+  });
+  if (autoCount > 0) showToast(`${autoCount} today's appointment${autoCount > 1 ? 's' : ''} auto-selected 📍`);
 
   updateRouteSummary();
 }
@@ -1498,9 +1522,47 @@ function calcTimeSpent(start, end) {
   return h ? `${h}h ${m}m` : `${m}m`;
 }
 function findDog(client, dogId) { return (client.dogs||[]).find(d => d.id === dogId); }
+const STANDARD_TEMPS = ['Calm','Anxious','Reactive','Aggressive','Sweet but dramatic'];
+
+function isCustomTemp(t) {
+  return t && !STANDARD_TEMPS.includes(t);
+}
+
+function getTemperamentOptions(current) {
+  const isCustom = isCustomTemp(current);
+  return [
+    ...STANDARD_TEMPS.map(t => `<option${current === t ? ' selected' : ''}>${t}</option>`),
+    `<option value="__custom__"${isCustom ? ' selected' : ''}>Custom…</option>`
+  ].join('');
+}
+
+function handleTempChange(sel) {
+  const customInput = sel.closest('.form-group').querySelector('.dog-temperament-custom');
+  if (sel.value === '__custom__') {
+    customInput.style.display = 'block';
+    customInput.focus();
+  } else {
+    customInput.style.display = 'none';
+    customInput.value = '';
+  }
+}
+
+function resolveTemperament(block) {
+  const sel = block.querySelector('.dog-temperament');
+  if (sel.value === '__custom__') {
+    return block.querySelector('.dog-temperament-custom').value.trim() || 'Custom';
+  }
+  return sel.value;
+}
+
 function tempBadge(t) {
+  if (!t) return '';
   const map = { Calm:'calm', Anxious:'anxious', Reactive:'reactive', Aggressive:'aggressive', 'Sweet but dramatic':'sweet' };
-  return t ? `<span class="badge badge-${map[t]||'calm'}">${t}</span>` : '';
+  const cls = map[t] || 'custom';
+  const style = cls === 'custom'
+    ? 'background:#ede8f5;color:#5a3fa0'
+    : '';
+  return `<span class="badge badge-${cls}" style="${style}">${t}</span>`;
 }
 function showToast(msg) {
   const t = document.getElementById('toast');
